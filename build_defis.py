@@ -14,6 +14,26 @@ for x in D:
     for q in x["qs"]:
         if not isinstance(q[2], int):
             q[2] = int(q[2])
+import hashlib
+
+def shuffle_det(choix, bonne, seed):
+    """Melange les choix de facon deterministe (stable pour une meme question)."""
+    n = int(hashlib.md5(seed.encode("utf-8")).hexdigest()[:8], 16)
+    idx = list(range(len(choix)))
+    for i in range(len(idx)-1, 0, -1):
+        n = (n * 1103515245 + 12345) & 0x7FFFFFFF
+        j = n % (i+1)
+        idx[i], idx[j] = idx[j], idx[i]
+    nouveaux = [choix[i] for i in idx]
+    return nouveaux, idx.index(bonne)
+
+for x in D:
+    for q in x["qs"]:
+        bonne = int(q[2])
+        choix, nb = shuffle_det(list(q[1]), bonne, x["id"] + "|" + str(q[0]))
+        q[1] = choix
+        q[2] = nb
+
     assert len(x["qs"]) >= 3, x["id"]
     for q in x["qs"]:
         assert len(q) == 4, (x["id"], q[0])
